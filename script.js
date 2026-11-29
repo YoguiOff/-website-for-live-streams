@@ -288,6 +288,18 @@
     shopFullImage.src = product.image;
     shopImageDialog.showModal();
   }
+  // Etiquetas editoriales: asignar únicamente a productos especiales.
+  const shopBadgeLabels = {
+    es: { limited: "EDICIÓN LIMITADA", new: "NUEVO", exclusive: "EXCLUSIVO" },
+    en: { limited: "LIMITED EDITION", new: "NEW", exclusive: "EXCLUSIVE" },
+    ja: { limited: "限定版", new: "新商品", exclusive: "限定商品" }
+  };
+  const shopBadgeRules = [
+    { name: /メリクリエディション/i, badge: "limited" }
+  ];
+  function getShopBadge(product) {
+    return shopBadgeRules.find(rule => rule.name.test(String(product.name || "")))?.badge;
+  }
   let activeShopFilter = "all";
   function renderShop(filter = activeShopFilter) {
     if (!shopGrid) return;
@@ -320,6 +332,16 @@
         zoomIcon.setAttribute("aria-hidden", "true");
         zoomIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5M7 10h6m-3-3v6"/></svg>';
         imageButton.append(img, zoomIcon);
+        const badgeType = getShopBadge(product);
+        if (badgeType) {
+          const labels = shopBadgeLabels[window.YOGI_LANG] || shopBadgeLabels.es;
+          const badge = document.createElement("span");
+          badge.className = "shop-product-badge";
+          badge.dataset.badge = badgeType;
+          badge.textContent = labels[badgeType];
+          imageButton.append(badge);
+          imageButton.setAttribute("aria-label", currentShopZoomText().open + ": " + translatedProductName(product) + " — " + badge.textContent);
+        }
         imageButton.addEventListener("click", () => openShopImage(product, imageButton));
         card.append(imageButton);
       } else {
