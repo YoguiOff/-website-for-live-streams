@@ -12,5 +12,13 @@ window.YOGI_CONFIG = {
   showShippingInfo: true,
   // Productos opcionales para mostrar en la web.
   shopProducts: [],
+  // Etiquetas por ID de producto de Printful (no el ID de variante).
+  // Valores: "new" = Nuevo, "limited" = Edición limitada,
+  // "exclusive" = Exclusivo, "none" = Sin etiqueta.
+  // Los productos sin etiqueta personalizada se muestran como Nuevo,
+  // excepto las ediciones especiales ya definidas en script.js.
+  shopProductBadges: {
+    // "123456789": "exclusive",
+  },
   socials: { x: "https://x.com/YoguiOff", discord: "https://discord.gg/et6vFTYy7B" }
 };
