@@ -288,7 +288,7 @@
     shopFullImage.src = product.image;
     shopImageDialog.showModal();
   }
-  // Etiquetas editoriales: asignar únicamente a productos especiales.
+  // Etiquetas editoriales: Nuevo por defecto, con excepciones por producto.
   const shopBadgeLabels = {
     es: { limited: "EDICIÓN LIMITADA", new: "NUEVO", exclusive: "EXCLUSIVO" },
     en: { limited: "LIMITED EDITION", new: "NEW", exclusive: "EXCLUSIVE" },
@@ -298,7 +298,23 @@
     { name: /メリクリエディション/i, badge: "limited" }
   ];
   function getShopBadge(product) {
-    return shopBadgeRules.find(rule => rule.name.test(String(product.name || "")))?.badge;
+    const overrides = config.shopProductBadges || {};
+    const id = String(product.id ?? "");
+    if (Object.prototype.hasOwnProperty.call(overrides, id)) {
+      const badge = overrides[id];
+      if (badge === "none") return null;
+      if (Object.prototype.hasOwnProperty.call(shopBadgeLabels.es, badge)) return badge;
+    }
+    return shopBadgeRules.find(rule => rule.name.test(String(product.name || "")))?.badge || "new";
+  }
+  function createShopBadge(badgeType) {
+    if (!badgeType) return null;
+    const labels = shopBadgeLabels[window.YOGI_LANG] || shopBadgeLabels.es;
+    const badge = document.createElement("span");
+    badge.className = "shop-product-badge";
+    badge.dataset.badge = badgeType;
+    badge.textContent = labels[badgeType];
+    return badge;
   }
   let activeShopFilter = "all";
   function renderShop(filter = activeShopFilter) {
@@ -315,6 +331,7 @@
     products.forEach(product => {
       const card = document.createElement("article");
       card.className = "shop-card";
+      const badge = createShopBadge(getShopBadge(product));
       if (product.image) {
         const img = document.createElement("img");
         img.className = "shop-product-image";
@@ -332,13 +349,7 @@
         zoomIcon.setAttribute("aria-hidden", "true");
         zoomIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5M7 10h6m-3-3v6"/></svg>';
         imageButton.append(img, zoomIcon);
-        const badgeType = getShopBadge(product);
-        if (badgeType) {
-          const labels = shopBadgeLabels[window.YOGI_LANG] || shopBadgeLabels.es;
-          const badge = document.createElement("span");
-          badge.className = "shop-product-badge";
-          badge.dataset.badge = badgeType;
-          badge.textContent = labels[badgeType];
+        if (badge) {
           imageButton.append(badge);
           imageButton.setAttribute("aria-label", currentShopZoomText().open + ": " + translatedProductName(product) + " — " + badge.textContent);
         }
@@ -348,6 +359,10 @@
         const visual = document.createElement("div");
         visual.className = "shop-product-placeholder";
         visual.textContent = "ヨギ";
+        if (badge) {
+          visual.style.position = "relative";
+          visual.append(badge);
+        }
         card.append(visual);
       }
       const info = document.createElement("div");
