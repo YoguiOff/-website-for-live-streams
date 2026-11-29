@@ -429,4 +429,12 @@
   nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
     nav.classList.remove("open"); menuButton.setAttribute("aria-expanded", "false");
   }));
+  const shopNavLink = nav.querySelector(".shop-nav-link");
+  shopNavLink?.addEventListener("click", event => {
+    const shopSection = document.getElementById("shop");
+    if (!shopSection) return;
+    event.preventDefault();
+    history.replaceState(null, "", "#shop");
+    shopSection.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 })();
