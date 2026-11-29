@@ -41,14 +41,14 @@ a{color:inherit;text-decoration:none}
 .language-control .language-globe{display:inline-flex;align-items:center;justify-content:center;flex:0 0 18px;width:18px;height:18px;color:var(--cyan);line-height:0}
 .language-control .language-globe svg{display:block;width:18px;height:18px;min-width:18px;overflow:visible;flex:none}
 .language-picker{position:relative}
-.language-trigger{display:flex;align-items:center;gap:10px;min-width:90px;cursor:pointer;background:#0b2638;color:var(--white);border:1px solid #ff28c9;border-radius:5px;padding:9px 12px;font:800 10px Inter,Arial,sans-serif;letter-spacing:.3px;box-shadow:0 0 12px #ff28c922}
+.language-trigger{display:flex;align-items:center;gap:10px;min-width:90px;cursor:pointer;background:#0b2638;color:var(--white);border:1px solid #ff28c9;border-radius:0;padding:9px 12px;font:800 10px Inter,Arial,sans-serif;letter-spacing:.3px;box-shadow:0 0 12px #ff28c922}
 .language-trigger:hover,.language-trigger:focus-visible{border-color:var(--cyan);outline:none;box-shadow:0 0 14px #00eaff33}
-.language-flag,.language-option-flag{display:inline-flex;align-items:center;justify-content:center;width:22px;height:15px;flex:0 0 22px;overflow:hidden;border-radius:2px;box-shadow:0 0 0 1px #ffffff35}
+.language-flag,.language-option-flag{display:inline-flex;align-items:center;justify-content:center;width:22px;height:15px;flex:0 0 22px;overflow:hidden;border-radius:0;box-shadow:0 0 0 1px #ffffff35}
 .language-flag svg,.language-option-flag svg{display:block;width:22px;height:15px}
 .language-chevron{margin-left:auto;color:var(--cyan);font-size:12px}
-.language-menu{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:50;padding:4px;background:#071b2b;border:1px solid #00eaff66;border-radius:4px;box-shadow:0 12px 28px #0009}
+.language-menu{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:50;padding:4px;background:#071b2b;border:1px solid #00eaff66;border-radius:0;box-shadow:0 12px 28px #0009}
 .language-menu[hidden]{display:none!important}
-.language-option{display:flex;align-items:center;gap:10px;width:100%;padding:10px 9px;border:0;background:transparent;color:#f8fbff;text-align:left;cursor:pointer;font:800 10px Inter,Arial,sans-serif}
+.language-option{display:flex;align-items:center;gap:10px;width:100%;padding:10px 9px;border:0;border-radius:0;background:transparent;color:#f8fbff;text-align:left;cursor:pointer;font:800 10px Inter,Arial,sans-serif}
 .language-option:hover,.language-option:focus-visible,.language-option[aria-selected="true"]{outline:none;background:#168dff;color:white}
 .language-option-flag{width:20px;height:14px;flex-basis:20px}
 .language-option-flag svg{width:20px;height:14px}
@@ -91,7 +91,7 @@ a{color:inherit;text-decoration:none}
 
 
 /* Banderas SVG del selector: renderizado consistente en navegadores de escritorio y móvil */
-.language-control .language-flag{display:inline-flex;align-items:center;justify-content:center;width:22px;height:15px;flex:0 0 22px;overflow:hidden;border-radius:2px;box-shadow:0 0 0 1px #ffffff35}
+.language-control .language-flag{display:inline-flex;align-items:center;justify-content:center;width:22px;height:15px;flex:0 0 22px;overflow:hidden;border-radius:0;box-shadow:0 0 0 1px #ffffff35}
 .language-control .language-flag svg{display:block;width:22px;height:15px}
 .language-control select{font-family:Inter,Arial,sans-serif}
 
