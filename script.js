@@ -318,7 +318,8 @@
     ja: { limited: "限定版", new: "新商品", exclusive: "限定商品" }
   };
   const shopBadgeRules = [
-    { name: /メリクリエディション/i, badge: "limited" }
+    { name: /メリクリエディション/i, badge: "limited" },
+    { name: /^ユニセックス・フーディー$/u, badge: "exclusive" }
   ];
   function getShopBadge(product) {
     const overrides = config.shopProductBadges || {};
