@@ -238,6 +238,56 @@
     if (!description || /merchandising oficial de ヨギ\.?|official ヨギ merchandise\.?/i.test(description)) return currentShopText().merch;
     return description;
   }
+  // Vista ampliada de las imágenes del catálogo, independiente del pago.
+  const shopZoomText = {
+    es: { open: "Ampliar imagen", close: "Cerrar imagen" },
+    en: { open: "Enlarge image", close: "Close image" },
+    ja: { open: "画像を拡大", close: "画像を閉じる" }
+  };
+  const currentShopZoomText = () => shopZoomText[window.YOGI_LANG] || shopZoomText.es;
+  let shopImageDialog;
+  let shopImageTitle;
+  let shopFullImage;
+  let shopImageClose;
+  let shopImageOpener;
+  function openShopImage(product, opener) {
+    if (!shopImageDialog) {
+      shopImageDialog = document.createElement("dialog");
+      shopImageDialog.className = "shop-image-dialog";
+      shopImageDialog.setAttribute("aria-labelledby", "shop-image-dialog-title");
+      const header = document.createElement("div");
+      header.className = "shop-image-dialog-header";
+      shopImageTitle = document.createElement("span");
+      shopImageTitle.className = "shop-image-dialog-title";
+      shopImageTitle.id = "shop-image-dialog-title";
+      shopImageClose = document.createElement("button");
+      shopImageClose.type = "button";
+      shopImageClose.className = "shop-image-dialog-close";
+      shopImageClose.textContent = "×";
+      shopImageClose.autofocus = true;
+      shopImageClose.addEventListener("click", () => shopImageDialog.close());
+      header.append(shopImageTitle, shopImageClose);
+      shopFullImage = document.createElement("img");
+      shopFullImage.className = "shop-image-full";
+      shopImageDialog.append(header, shopFullImage);
+      shopImageDialog.addEventListener("click", event => {
+        if (event.target === shopImageDialog) shopImageDialog.close();
+      });
+      shopImageDialog.addEventListener("close", () => {
+        if (shopImageOpener?.isConnected) shopImageOpener.focus({ preventScroll: true });
+        shopImageOpener = null;
+      });
+      document.body.append(shopImageDialog);
+    }
+    if (shopImageDialog.open) return;
+    shopImageOpener = opener;
+    shopImageTitle.textContent = translatedProductName(product);
+    shopImageClose.setAttribute("aria-label", currentShopZoomText().close);
+    shopImageClose.title = currentShopZoomText().close;
+    shopFullImage.alt = translatedProductName(product);
+    shopFullImage.src = product.image;
+    shopImageDialog.showModal();
+  }
   let activeShopFilter = "all";
   function renderShop(filter = activeShopFilter) {
     if (!shopGrid) return;
@@ -259,7 +309,19 @@
         img.src = product.image;
         img.alt = translatedProductName(product);
         img.loading = "lazy";
-        card.append(img);
+        const imageButton = document.createElement("button");
+        imageButton.type = "button";
+        imageButton.className = "shop-image-trigger";
+        imageButton.setAttribute("aria-haspopup", "dialog");
+        imageButton.setAttribute("aria-label", currentShopZoomText().open + ": " + translatedProductName(product));
+        imageButton.title = currentShopZoomText().open;
+        const zoomIcon = document.createElement("span");
+        zoomIcon.className = "shop-image-zoom-icon";
+        zoomIcon.setAttribute("aria-hidden", "true");
+        zoomIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5M7 10h6m-3-3v6"/></svg>';
+        imageButton.append(img, zoomIcon);
+        imageButton.addEventListener("click", () => openShopImage(product, imageButton));
+        card.append(imageButton);
       } else {
         const visual = document.createElement("div");
         visual.className = "shop-product-placeholder";
