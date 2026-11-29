@@ -65,7 +65,7 @@ a{color:inherit;text-decoration:none}
 
 
 /* Apartado independiente de envíos y entregas de ヨギ SHOP */
-.shipping-info-section{display:flex;align-items:center;gap:22px;width:100%;margin:10px 0 0;padding:22px;border:1px solid #00eaff38;border-radius:0;background:linear-gradient(100deg,#00eaff0c,#ff28c90c);box-shadow:none;position:relative;overflow:hidden}
+.shipping-info-section{display:flex;align-items:center;gap:22px;width:100%;margin:10px 0 0;padding:22px;border:1px solid #00eaff38;border-radius:0;background:#111c3b;background-image:none;box-shadow:none;position:relative;overflow:hidden} .shipping-info-section:before,.shipping-info-section:after{display:none!important;content:none!important}
 .shipping-info-icon{flex:0 0 66px;width:66px;height:66px;display:grid;place-items:center;border:1px solid var(--pink);color:var(--cyan);padding:0;box-shadow:0 0 22px #ff28c922}
 .shipping-info-icon svg{width:36px;height:36px;filter:drop-shadow(0 0 7px #00eaff66)}
 .shipping-info-copy{position:relative;z-index:1}
