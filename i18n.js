@@ -198,6 +198,14 @@
   function updateLanguageFlag(lang) {
     const flag = $("#language-flag");
     if (flag) flag.innerHTML = languageFlags[lang] || languageFlags.es;
+    Object.keys(languageFlags).forEach(code => {
+      const optionFlag = $("#language-option-flag-" + code);
+      if (optionFlag) optionFlag.innerHTML = languageFlags[code];
+      const option = document.querySelector('.language-option[data-language="' + code + '"]');
+      if (option) option.setAttribute("aria-selected", code === lang ? "true" : "false");
+    });
+    const currentLabel = $("#language-current-label");
+    if (currentLabel) currentLabel.textContent = lang === "ja" ? "日本語" : lang.toUpperCase();
   }
   function apply(lang) {
     updateLanguageFlag(lang);
@@ -262,8 +270,34 @@
     window.YOGI_LANG=lang;
     window.dispatchEvent(new CustomEvent("yogi-language-changed"));
   }
-  const select=$("#language-select");
+  const trigger=$("#language-trigger");
+  const menu=$("#language-menu");
+  function closeLanguageMenu() {
+    menu.hidden = true;
+    trigger.setAttribute("aria-expanded","false");
+  }
+  trigger.addEventListener("click", () => {
+    const opening = menu.hidden;
+    menu.hidden = !opening;
+    trigger.setAttribute("aria-expanded", opening ? "true" : "false");
+  });
+  menu.querySelectorAll(".language-option").forEach(option => {
+    option.addEventListener("click", () => {
+      apply(option.dataset.language);
+      closeLanguageMenu();
+      trigger.focus();
+    });
+  });
+  document.addEventListener("click", event => {
+    if (!event.target.closest(".language-picker")) closeLanguageMenu();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !menu.hidden) {
+      closeLanguageMenu();
+      trigger.focus();
+    }
+  });
   const saved=localStorage.getItem("yogi-language");
   const initial=translations[saved]?saved:"es";
-  select.value=initial;select.addEventListener("change",()=>apply(select.value));apply(initial);
+  apply(initial);
 })();
