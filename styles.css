@@ -43,6 +43,7 @@ a{color:inherit;text-decoration:none}
 
 /* ヨギ SHOP */
 .shop-section{background:linear-gradient(135deg,#071b2b,#111c3b 58%,#241332);border-block:1px solid #00eaff30}
+.shop-section{scroll-margin-top:85px}
 .shop-intro{display:flex;align-items:center;gap:22px;padding:22px;margin:0 0 25px;border:1px solid #00eaff38;background:linear-gradient(100deg,#00eaff0c,#ff28c90c)}
 .shop-mark{display:grid;place-items:center;flex:0 0 66px;height:66px;border:1px solid var(--pink);color:var(--cyan);font:900 20px Orbitron,sans-serif;box-shadow:0 0 22px #ff28c922}
 .shop-mark-icon{display:block;width:36px;height:36px;filter:drop-shadow(0 0 7px #00eaff66)}
