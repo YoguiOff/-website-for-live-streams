@@ -121,3 +121,8 @@ a{color:inherit;text-decoration:none}
 .shop-image-dialog-close:hover,.shop-image-dialog-close:focus-visible{color:var(--cyan);border-color:var(--cyan)}
 .shop-image-full{display:block;width:auto;height:auto;max-width:min(900px,calc(100vw - 30px));max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);object-fit:contain;margin:auto}
 body:has(.shop-image-dialog[open]){overflow:hidden}
+
+/* Etiquetas especiales del catálogo */
+.shop-product-badge{position:absolute;top:9px;left:9px;max-width:calc(100% - 18px);padding:5px 8px;background:#ff28c9;color:#071725;border:1px solid #ffffff35;border-radius:0;font:800 9px/1.3 Inter,Arial,sans-serif;letter-spacing:.5px;text-align:left;box-shadow:0 4px 12px #ff28c933;pointer-events:none}
+.shop-product-badge[data-badge="new"]{background:#00eaff;color:#071725}
+.shop-product-badge[data-badge="exclusive"]{background:#071725;color:#00eaff;border-color:#00eaff}
