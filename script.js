@@ -432,20 +432,18 @@
       shippingNote.setAttribute("aria-label", currentShopText().shippingIncluded);
       priceBlock.append(price, shippingNote);
 
-      if (/メリクリエディション/i.test(String(product.name || ""))) {
-        const japanOnlyNote = document.createElement("small");
-        japanOnlyNote.className = "shop-shipping-note";
-        const japanFlag = document.createElement("img");
-        japanFlag.className = "shop-country-flag";
-        japanFlag.src = "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f1ef-1f1f5.png";
-        japanFlag.alt = "";
-        japanFlag.width = 14;
-        japanFlag.height = 14;
-        japanFlag.setAttribute("aria-hidden", "true");
-        japanOnlyNote.append(japanFlag, document.createTextNode(currentShopText().japanOnly));
-        japanOnlyNote.setAttribute("aria-label", currentShopText().japanOnly);
-        priceBlock.append(japanOnlyNote);
-      }
+      const japanOnlyNote = document.createElement("small");
+      japanOnlyNote.className = "shop-shipping-note";
+      const japanFlag = document.createElement("img");
+      japanFlag.className = "shop-country-flag";
+      japanFlag.src = "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f1ef-1f1f5.png";
+      japanFlag.alt = "";
+      japanFlag.width = 14;
+      japanFlag.height = 14;
+      japanFlag.setAttribute("aria-hidden", "true");
+      japanOnlyNote.append(japanFlag, document.createTextNode(currentShopText().japanOnly));
+      japanOnlyNote.setAttribute("aria-label", currentShopText().japanOnly);
+      priceBlock.append(japanOnlyNote);
 
       const formatPrice = (amount, currency) => amount != null
         ? new Intl.NumberFormat(window.YOGI_LANG === "ja" ? "ja-JP" : window.YOGI_LANG === "en" ? "en-US" : "es-ES", {
