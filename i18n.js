@@ -190,7 +190,17 @@
     }
   };
   const $ = s => document.querySelector(s);
+  const languageFlags = {
+    es: '<svg viewBox="0 0 30 20" role="img" aria-label="España"><rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/></svg>',
+    ja: '<svg viewBox="0 0 30 20" role="img" aria-label="Japón"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg>',
+    en: '<svg viewBox="0 0 30 20" role="img" aria-label="Reino Unido"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="5"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="2"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="8"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="4"/></svg>'
+  };
+  function updateLanguageFlag(lang) {
+    const flag = $("#language-flag");
+    if (flag) flag.innerHTML = languageFlags[lang] || languageFlags.es;
+  }
   function apply(lang) {
+    updateLanguageFlag(lang);
     const t = translations[lang] || translations.es;
     document.documentElement.lang = lang;
     const nav = document.querySelectorAll(".nav a");
