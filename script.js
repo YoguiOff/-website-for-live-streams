@@ -215,7 +215,30 @@
   });
   // Catálogo y enlaces de compra de ヨギ SHOP mediante BOOTH.
   const shopGrid = document.getElementById("shop-grid");
-  let shopProducts = Array.isArray(config.shopProducts) ? config.shopProducts : [];
+  // Clasificar productos por su tipo real, incluso si el Worker devuelve una categoría genérica.
+  function detectShopCategory(value) {
+    const name = String(value || "").normalize("NFKC").toLowerCase();
+    if (/\b(?:keychains?|key[ -]?rings?|llaveros?)\b|キーホルダー|キーリング|キーチェーン/u.test(name)) return "llaveros";
+    if (/\b(?:mugs?|cups?|tazas?|tazones?)\b|マグカップ|マグ|カップ/u.test(name)) return "tazas";
+    if (/\b(?:hoodies?|hooded|sweatshirts?|sweaters?|pullovers?|t[ -]?shirts?|shirts?|tees?|tank tops?|jerseys?|jackets?|pants|trousers|shorts|leggings|dresses|socks|apparel|clothing|sudaderas?|camisetas?|camisas?|pantalones?|chaquetas?|polos?|jers[eé]is?|ropa|prendas?|calcetines?|vestidos?)\b|フーディ|フード付き|パーカー|スウェット|トレーナー|tシャツ|Ｔシャツ|シャツ|ジャケット|パンツ|レギンス|ワンピース|靴下|衣類|アパレル|ウェア/u.test(name)) return "ropa";
+    if (/\b(?:accessories|accessory|accesorios?|bags?|backpacks?|totes?|caps?|hats?|beanies?|phone cases?|stickers?|posters?|bottles?|tumblers?|pillows?|blankets?|notebooks?|mouse ?pads?|bolsos?|bolsas?|mochilas?|gorras?|gorros?|fundas?|pegatinas?|botellas?|cojines?|mantas?|cuadernos?|alfombrillas?)\b|アクセサリー|バッグ|リュック|キャップ|帽子|ビーニー|ケース|ステッカー|ポスター|ボトル|タンブラー|クッション|ブランケット|ノート|マウスパッド/u.test(name)) return "accesorios";
+    return null;
+  }
+  function resolveShopCategory(product) {
+    const variants = Array.isArray(product.variants) ? product.variants.filter(Boolean) : [];
+    const types = [product.productType, product.product_type, product.type, product.catalogProductName, product.catalog_product_name,
+      ...variants.flatMap(variant => [variant.productType, variant.product_type, variant.product?.name, variant.name]), product.name];
+    for (const type of types) {
+      const detected = detectShopCategory(type);
+      if (detected) return detected;
+    }
+    // Si no hay un tipo reconocible, respetar una categoría válida del catálogo.
+    const category = String(product.category || "").trim().toLowerCase();
+    return ["ropa", "tazas", "llaveros", "accesorios"].includes(category)
+      ? category : detectShopCategory(category) || "accesorios";
+  }
+  const normalizeShopProduct = product => ({ ...product, category: resolveShopCategory(product) });
+  let shopProducts = Array.isArray(config.shopProducts) ? config.shopProducts.map(normalizeShopProduct) : [];
   const shopLabels = {
     es:{ropa:"ROPA",tazas:"TAZAS",llaveros:"LLAVEROS",accesorios:"ACCESORIOS"},
     en:{ropa:"APPAREL",tazas:"MUGS",llaveros:"KEYCHAINS",accesorios:"ACCESSORIES"},
@@ -501,7 +524,7 @@
     })
     .then(data => {
       if (!data.success || !Array.isArray(data.products)) throw new Error("Respuesta de catálogo no válida");
-      shopProducts = data.products;
+      shopProducts = data.products.map(normalizeShopProduct);
       renderShop(activeShopFilter);
     })
     .catch(error => console.warn("Catálogo de ヨギ SHOP:", error));
