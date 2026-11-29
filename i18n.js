@@ -141,7 +141,7 @@
 
   const translations = {
     es: {
-      nav: ["INICIO","DIRECTOS","VÍDEOS","COMUNIDAD","SHOP"], cta:"Watch Live",
+      nav: ["INICIO","DIRECTOS","VÍDEOS","SHOP","COMUNIDAD"], cta:"Watch Live",
       heroEyebrow:"GAMING · STREAMING · COMUNIDAD", heroTitle:"BIENVENIDO A<br><span>MI UNIVERSO</span>",
       heroText:"Directos, gameplays y momentos épicos. Sígueme en tus plataformas favoritas y forma parte de la comunidad ヨギ.",
       heroLive:"ENTRAR AL DIRECTO ↗", heroVideos:"VER VÍDEOS", strip:["PLAY","CONNECT","REPEAT","ヨギ GAMING"],
@@ -157,7 +157,7 @@
       missing:"CONFIGURA TU CANAL DE", edit:"Edita config.js."
     },
     en: {
-      nav:["HOME","LIVE","VIDEOS","COMMUNITY","SHOP"], cta:"Watch Live",
+      nav:["HOME","LIVE","VIDEOS","SHOP","COMMUNITY"], cta:"Watch Live",
       heroEyebrow:"GAMING · STREAMING · COMMUNITY", heroTitle:"WELCOME TO<br><span>MY UNIVERSE</span>",
       heroText:"Live streams, gameplays, and epic moments. Follow me on your favorite platforms and become part of the ヨギ community.",
       heroLive:"JOIN THE LIVE ↗", heroVideos:"WATCH VIDEOS", strip:["PLAY","CONNECT","REPEAT","ヨギ GAMING"],
@@ -173,7 +173,7 @@
       missing:"SET UP YOUR", edit:"Edit config.js."
     },
     ja: {
-      nav:["ホーム","ライブ配信","動画","コミュニティ","ショップ"], cta:"ライブを見る",
+      nav:["ホーム","ライブ配信","動画","ショップ","コミュニティ"], cta:"ライブを見る",
       heroEyebrow:"ゲーム · 配信 · コミュニティ", heroTitle:"ヨギの<br><span>世界へようこそ</span>",
       heroText:"ライブ配信、ゲームプレイ、最高の瞬間。お気に入りのプラットフォームでフォローして、ヨギのコミュニティに参加しよう。",
       heroLive:"ライブを見る ↗", heroVideos:"動画を見る", strip:["PLAY","CONNECT","REPEAT","ヨギ GAMING"],
@@ -194,7 +194,14 @@
     const t = translations[lang] || translations.es;
     document.documentElement.lang = lang;
     const nav = document.querySelectorAll(".nav a");
-    nav.forEach((el,i) => el.textContent = t.nav[i]);
+    nav.forEach((el,i) => {
+      if (el.classList.contains("shop-nav-link")) {
+        const label = el.querySelector("span");
+        if (label) label.textContent = t.nav[i];
+      } else {
+        el.textContent = t.nav[i];
+      }
+    });
     $(".header-cta").innerHTML = t.cta + " <b>↗</b>";
     $(".hero-copy .eyebrow").innerHTML = '<span class="live-dot"></span> ' + t.heroEyebrow;
     $(".hero-copy h1").innerHTML = t.heroTitle;
