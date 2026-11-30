@@ -237,7 +237,17 @@
     return ["ropa", "tazas", "llaveros", "accesorios"].includes(category)
       ? category : detectShopCategory(category) || "accesorios";
   }
-  const normalizeShopProduct = product => ({ ...product, category: resolveShopCategory(product) });
+  // El Worker entrega las imágenes de presentación de Printful, sin archivos de impresión.
+  function getShopImages(product) {
+    const values = [product.image, ...(Array.isArray(product.images) ? product.images : [])];
+    const urls = values.map(value => typeof value === "string" ? value : value?.url || value?.image_url)
+      .filter(value => {
+        try { return typeof value === "string" && new URL(value).protocol === "https:"; }
+        catch { return false; }
+      });
+    return [...new Set(urls)];
+  }
+  const normalizeShopProduct = product => ({ ...product, category: resolveShopCategory(product), images: getShopImages(product) });
   let shopProducts = Array.isArray(config.shopProducts) ? config.shopProducts.map(normalizeShopProduct) : [];
   const shopLabels = {
     es:{ropa:"ROPA",tazas:"TAZAS",llaveros:"LLAVEROS",accesorios:"ACCESORIOS"},
@@ -263,9 +273,9 @@
   }
   // Vista ampliada de las imágenes del catálogo, independiente del pago.
   const shopZoomText = {
-    es: { open: "Ampliar imagen", close: "Cerrar imagen" },
-    en: { open: "Enlarge image", close: "Close image" },
-    ja: { open: "画像を拡大", close: "画像を閉じる" }
+    es: { open: "Ampliar imagen", close: "Cerrar imagen", prev: "Foto anterior", next: "Foto siguiente", photo: "Foto" },
+    en: { open: "Enlarge image", close: "Close image", prev: "Previous photo", next: "Next photo", photo: "Photo" },
+    ja: { open: "画像を拡大", close: "画像を閉じる", prev: "前の画像", next: "次の画像", photo: "画像" }
   };
   const currentShopZoomText = () => shopZoomText[window.YOGI_LANG] || shopZoomText.es;
   let shopImageDialog;
@@ -273,7 +283,7 @@
   let shopFullImage;
   let shopImageClose;
   let shopImageOpener;
-  function openShopImage(product, opener) {
+  function openShopImage(product, opener, imageUrl = product.image) {
     if (!shopImageDialog) {
       shopImageDialog = document.createElement("dialog");
       shopImageDialog.className = "shop-image-dialog";
@@ -308,7 +318,7 @@
     shopImageClose.setAttribute("aria-label", currentShopZoomText().close);
     shopImageClose.title = currentShopZoomText().close;
     shopFullImage.alt = translatedProductName(product);
-    shopFullImage.src = product.image;
+    shopFullImage.src = imageUrl;
     shopImageDialog.showModal();
   }
   // Etiquetas editoriales: Nuevo por defecto, con excepciones por producto.
@@ -356,10 +366,14 @@
       const card = document.createElement("article");
       card.className = "shop-card";
       const badge = createShopBadge(getShopBadge(product));
-      if (product.image) {
+      const images = product.images;
+      if (images.length) {
+        let imageIndex = 0;
+        const gallery = document.createElement("div");
+        gallery.className = "shop-gallery";
         const img = document.createElement("img");
         img.className = "shop-product-image";
-        img.src = product.image;
+        img.src = images[0];
         img.alt = translatedProductName(product);
         img.loading = "lazy";
         const imageButton = document.createElement("button");
@@ -377,8 +391,62 @@
           imageButton.append(badge);
           imageButton.setAttribute("aria-label", currentShopZoomText().open + ": " + translatedProductName(product) + " — " + badge.textContent);
         }
-        imageButton.addEventListener("click", () => openShopImage(product, imageButton));
-        card.append(imageButton);
+        let skipClick = false;
+        imageButton.addEventListener("click", event => {
+          if (skipClick) { skipClick = false; event.preventDefault(); return; }
+          openShopImage(product, imageButton, images[imageIndex]);
+        });
+        gallery.append(imageButton);
+        if (images.length > 1) {
+          const counter = document.createElement("div");
+          counter.className = "shop-gallery-counter";
+          counter.setAttribute("aria-live", "polite");
+          const showImage = index => {
+            imageIndex = (index + images.length) % images.length;
+            img.src = images[imageIndex];
+            img.alt = translatedProductName(product) + " — " + currentShopZoomText().photo + " " + (imageIndex + 1);
+            counter.textContent = (imageIndex + 1) + " / " + images.length;
+            counter.setAttribute("aria-label", currentShopZoomText().photo + " " + counter.textContent);
+          };
+          const makeArrow = (direction, label, symbol) => {
+            const arrow = document.createElement("button");
+            arrow.type = "button";
+            arrow.className = "shop-gallery-arrow shop-gallery-" + (direction < 0 ? "prev" : "next");
+            arrow.textContent = symbol;
+            arrow.title = label;
+            arrow.setAttribute("aria-label", label);
+            arrow.addEventListener("click", () => showImage(imageIndex + direction));
+            return arrow;
+          };
+          gallery.append(makeArrow(-1, currentShopZoomText().prev, "‹"), makeArrow(1, currentShopZoomText().next, "›"), counter);
+          gallery.addEventListener("keydown", event => {
+            if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+              event.preventDefault();
+              showImage(imageIndex + (event.key === "ArrowLeft" ? -1 : 1));
+            }
+          });
+          let touchStart = null;
+          imageButton.addEventListener("touchstart", event => {
+            skipClick = false;
+            const touch = event.touches[0];
+            touchStart = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+          }, { passive: true });
+          imageButton.addEventListener("touchcancel", () => { touchStart = null; }, { passive: true });
+          imageButton.addEventListener("touchend", event => {
+            if (!touchStart) return;
+            const touch = event.changedTouches[0];
+            const dx = touch.clientX - touchStart.x;
+            const dy = touch.clientY - touchStart.y;
+            touchStart = null;
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+              skipClick = true;
+              showImage(imageIndex + (dx < 0 ? 1 : -1));
+              setTimeout(() => { skipClick = false; }, 400);
+            }
+          }, { passive: true });
+          showImage(0);
+        }
+        card.append(gallery);
       } else {
         const visual = document.createElement("div");
         visual.className = "shop-product-placeholder";
