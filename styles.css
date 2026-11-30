@@ -201,3 +201,12 @@ body:has(.shop-image-dialog[open]){overflow:hidden}
     color:#fff;
   }
 }
+
+
+/* Galería automática de imágenes del catálogo de Printful */
+.shop-gallery{position:relative;min-width:0}
+.shop-gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:30px;height:38px;padding:0;border:1px solid #00eaff80;border-radius:0;background:#071725dc;color:#fff;font:400 27px/1 Inter,Arial,sans-serif;cursor:pointer;z-index:2;touch-action:manipulation}
+.shop-gallery-prev{left:7px}.shop-gallery-next{right:7px}
+.shop-gallery-arrow:hover,.shop-gallery-arrow:focus-visible{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 10px #00eaff40}
+.shop-gallery-counter{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);background:#071725dc;color:#fff;border:1px solid #00eaff50;padding:4px 8px;font:700 10px/1.2 Inter,Arial,sans-serif;pointer-events:none}
+.shop-gallery .shop-image-trigger{touch-action:pan-y pinch-zoom}
